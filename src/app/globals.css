@@ -16,6 +16,18 @@
   --signal-soft: rgba(255, 91, 74, 0.12);
 }
 
+/* Calmer than Tailwind's default scale: headings step down, body text is unchanged. */
+@theme {
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.3125rem;
+  --text-3xl: 1.5625rem;
+  --text-4xl: 1.875rem;
+  --text-5xl: 2.25rem;
+  --text-6xl: 2.75rem;
+  --text-7xl: 3.25rem;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -108,7 +120,7 @@ body {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(1.625rem, 3.6vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.02;

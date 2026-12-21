@@ -1,7 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { type CaseStudy, caseStudies } from "@/lib/content";
+import { revealOnPhone } from "@/lib/scroll";
+import { repair } from "@/lib/system";
 
 type Answers = Record<string, number>;
 
@@ -44,7 +46,10 @@ export default function Playbook() {
       study={active}
       answer={answers[active.id]}
       reading={reading}
-      onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
+      onAnswer={(i) => {
+        setAnswers((prev) => ({ ...prev, [active.id]: i }));
+        repair("playbook");
+      }}
       onNext={next}
     />
   );
@@ -114,7 +119,7 @@ export default function Playbook() {
       </div>
 
       {done && !reading && (
-        <div className="fade-swap mt-5 flex flex-col gap-5 rounded-md bg-lime p-5 text-bg sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="fade-swap mt-5 flex flex-col gap-5 rounded-md border border-lime/30 bg-lime-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-display text-3xl font-semibold tracking-tight">
               Same call on {matched} of {caseStudies.length}.
@@ -127,7 +132,7 @@ export default function Playbook() {
                   : "You see it differently. That would be a good conversation."}
             </p>
           </div>
-          <a href="#contact" className="btn shrink-0 bg-bg text-ink">
+          <a href="#contact" className="btn btn-lime shrink-0">
             Compare notes <span className="arrow">→</span>
           </a>
         </div>
@@ -150,6 +155,7 @@ function CaseBody({
   onNext: () => void;
 }) {
   const { call } = study;
+  const questionRef = useRef<HTMLDivElement>(null);
   const picked = answer === undefined ? null : call.options[answer];
   const mine = call.options.find((o) => o.mine) ?? call.options[0];
   const revealed = reading || picked !== null;
@@ -164,7 +170,7 @@ function CaseBody({
       </div>
 
       {!reading && (
-        <div className="px-5 py-5 sm:px-8 sm:py-6">
+        <div ref={questionRef} className="px-5 py-5 sm:px-8 sm:py-6">
           <p className="font-medium">{call.question}</p>
           <div className="mt-3 grid gap-2" role="group" aria-label={call.question}>
             {call.options.map((o, i) => (
@@ -172,7 +178,10 @@ function CaseBody({
                 key={o.text}
                 type="button"
                 aria-pressed={answer === i}
-                onClick={() => onAnswer(i)}
+                onClick={() => {
+                  onAnswer(i);
+                  revealOnPhone(questionRef.current);
+                }}
                 className={`option flex min-h-12 items-center gap-3.5 px-4 py-3 text-[0.9375rem] ${
                   picked && answer !== i ? "text-muted" : ""
                 }`}

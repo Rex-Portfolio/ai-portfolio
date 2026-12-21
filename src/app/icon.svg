@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Rexmond Lim">
   <rect width="32" height="32" rx="6" fill="#0b0c0a"/>
-  <path fill="#d4ff3a" fill-rule="evenodd" d="M4 8h11v9h-3.6l3.9 7h-3.6l-3.8-7H7v7H4zM7 11v3h5v-3z"/>
-  <path fill="#d4ff3a" d="M19 8h3v13h7v3H19z"/>
+  <path fill="#c0d672" fill-rule="evenodd" d="M4 8h11v9h-3.6l3.9 7h-3.6l-3.8-7H7v7H4zM7 11v3h5v-3z"/>
+  <path fill="#c0d672" d="M19 8h3v13h7v3H19z"/>
 </svg>

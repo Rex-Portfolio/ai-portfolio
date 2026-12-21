@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { repair } from "@/lib/system";
 
 type Step = { name: string; flag?: string; fix?: string };
 
@@ -21,14 +22,20 @@ export default function SystemMap() {
   const left = broken.length - fixed.length;
   const done = left === 0;
 
+  // The workflow is one part of the site itself: fixing it repairs the headline too.
+  function update(next: number[]) {
+    setFixed(next);
+    repair("workflow", next.length / broken.length);
+  }
+
   return (
-    <div className="panel relative overflow-hidden bg-surface/80 backdrop-blur-sm">
+    <div className="panel relative overflow-hidden bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2">
         <span className="label">Loan underwriting</span>
         <button
           type="button"
           className="label label-lime inline-flex min-h-9 items-center"
-          onClick={() => setFixed(done ? [] : broken)}
+          onClick={() => update(done ? [] : broken)}
         >
           {done ? "Break it again ↺" : "Fix it all"}
         </button>
@@ -47,7 +54,7 @@ export default function SystemMap() {
                 <span
                   className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.6875rem] transition-colors duration-300 ${
                     good
-                      ? "border-lime bg-[#2a3214] text-lime"
+                      ? "border-lime bg-[#272b18] text-lime"
                       : step.fix
                         ? "border-signal/60 bg-[#331a16] text-signal"
                         : "border-line-strong bg-surface-2 text-muted"
@@ -78,7 +85,7 @@ export default function SystemMap() {
                     type="button"
                     aria-pressed={isFixed}
                     aria-label={isFixed ? `Fixed: ${step.fix}` : `Fix: ${step.name}`}
-                    onClick={() => setFixed((prev) => (isFixed ? prev.filter((n) => n !== i) : [...prev, i]))}
+                    onClick={() => update(isFixed ? fixed.filter((n) => n !== i) : [...fixed, i])}
                     className="group flex min-h-11 w-full items-center gap-3 rounded-[4px] transition-colors hover:bg-surface-2"
                   >
                     {row}

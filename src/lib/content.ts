@@ -71,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
     call: {
       question: "What do you build first?",
       options: [
-        { text: "A machine learning model", why: "I got there too, but second. It is hard for a credit team to trust a model on day one." },
+        { text: "A machine learning model", why: "I got there too, but second. A credit team needs to see why someone was approved or rejected, and simple rules make that easy." },
         { text: "A full switch-over, no more manual checks", why: "Fast to launch, easy to distrust. The credit team needs to see it get things right first." },
         { text: "Simple rules on verified data", why: "Rules were the simplest option that worked. Machine learning came later, for good customers that traditional scorecards reject.", mine: true },
       ],

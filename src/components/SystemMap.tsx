@@ -54,7 +54,7 @@ export default function SystemMap() {
                 <span
                   className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.6875rem] transition-colors duration-300 ${
                     good
-                      ? "border-lime bg-[#2a3214] text-lime"
+                      ? "border-lime bg-[#272b18] text-lime"
                       : step.fix
                         ? "border-signal/60 bg-[#331a16] text-signal"
                         : "border-line-strong bg-surface-2 text-muted"

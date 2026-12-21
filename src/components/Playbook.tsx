@@ -119,7 +119,7 @@ export default function Playbook() {
       </div>
 
       {done && !reading && (
-        <div className="fade-swap mt-5 flex flex-col gap-5 rounded-md bg-lime p-5 text-bg sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="fade-swap mt-5 flex flex-col gap-5 rounded-md border border-lime/30 bg-lime-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-display text-3xl font-semibold tracking-tight">
               Same call on {matched} of {caseStudies.length}.
@@ -132,7 +132,7 @@ export default function Playbook() {
                   : "You see it differently. That would be a good conversation."}
             </p>
           </div>
-          <a href="#contact" className="btn shrink-0 bg-bg text-ink">
+          <a href="#contact" className="btn btn-lime shrink-0">
             Compare notes <span className="arrow">→</span>
           </a>
         </div>

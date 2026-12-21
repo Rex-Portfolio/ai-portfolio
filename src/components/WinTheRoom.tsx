@@ -165,8 +165,8 @@ export default function WinTheRoom() {
                       {round.choices.find((c) => c.best)?.text}
                     </p>
                   )}
-                  <div className="mt-6 rounded-md bg-lime p-5 text-bg">
-                    <p className="font-mono text-xs font-semibold uppercase">What I believe, unfiltered</p>
+                  <div className="mt-6 rounded-md border border-lime/30 bg-lime-soft p-5">
+                    <p className="font-mono text-xs font-semibold text-lime uppercase">What I believe, unfiltered</p>
                     <p className="mt-2 font-display text-lg leading-snug font-semibold tracking-tight">
                       {beliefs[round.belief].blunt}
                     </p>

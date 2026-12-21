@@ -5,7 +5,7 @@ import { health as systemHealth, subscribe } from "@/lib/system";
 
 const CELL = 64;
 const FRAME = 1000 / 30;
-const LIME = "212,255,58";
+const LIME = "192,214,114";
 const RED = "255,91,74";
 const DIRS = [
   [1, 0],

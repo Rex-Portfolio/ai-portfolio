@@ -95,7 +95,7 @@ export function SystemReport() {
                 href={p.href}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-3.5 text-sm transition-colors duration-300 ${
                   done
-                    ? "border-lime/50 bg-[#20260f] text-lime"
+                    ? "border-lime/50 bg-[#1f2317] text-lime"
                     : "border-line-strong bg-surface text-muted hover:border-signal hover:text-ink"
                 }`}
               >

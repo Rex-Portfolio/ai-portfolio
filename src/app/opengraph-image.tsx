@@ -9,7 +9,7 @@ const BG = "#0b0c0a";
 const INK = "#ecefe6";
 const MUTED = "#9aa08f";
 const DIM = "#6b7163";
-const LIME = "#d4ff3a";
+const LIME = "#c0d672";
 const SIGNAL = "#ff5b4a";
 const LINE = "rgba(236,239,230,0.12)";
 
@@ -51,7 +51,7 @@ export default async function Image() {
           justifyContent: "space-between",
           padding: "56px 72px 60px",
           backgroundColor: BG,
-          backgroundImage: `radial-gradient(ellipse 70% 80% at 0% 0%, rgba(212,255,58,0.16) 0%, transparent 60%), linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
+          backgroundImage: `radial-gradient(ellipse 70% 80% at 0% 0%, rgba(192,214,114,0.16) 0%, transparent 60%), linear-gradient(${LINE} 1px, transparent 1px), linear-gradient(90deg, ${LINE} 1px, transparent 1px)`,
           backgroundSize: "100% 100%, 72px 72px, 72px 72px",
           color: INK,
           fontFamily: fonts.length ? "Space Grotesk" : undefined,

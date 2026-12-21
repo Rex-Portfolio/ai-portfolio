@@ -55,16 +55,3 @@ export default function AnimatedSection({ children, className = "", id, delay = 
     </section>
   );
 }
-
-/**
- * @param {{ children: React.ReactNode; className?: string; delay?: number }} props
- */
-export function AnimatedReveal({ children, className = "", delay = 0 }) {
-  const { ref, style } = useReveal(delay);
-
-  return (
-    <div ref={ref} style={style} className={`reveal ${className}`}>
-      {children}
-    </div>
-  );
-}

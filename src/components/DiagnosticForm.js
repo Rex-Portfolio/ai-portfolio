@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { EXAMPLES } from "@/lib/ai/examples";
+import { repair } from "@/lib/system";
 import { parseDiagnosis } from "@/lib/ai/parse-response";
 import { LIMITS } from "@/lib/diagnose-limits";
 
@@ -47,6 +48,7 @@ export default function DiagnosticForm() {
     setExampleId(example.id);
     setText(example.output);
     setStatus("done");
+      repair("lab");
   }
 
   async function handleSubmit(event) {
@@ -84,6 +86,7 @@ export default function DiagnosticForm() {
         setText(full);
       }
       setStatus("done");
+      repair("lab");
     } catch (err) {
       if (controller.signal.aborted) return;
       setError(err instanceof Error ? err.message : "Something went wrong.");

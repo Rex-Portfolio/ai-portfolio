@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { RepairNote, StatusMeter } from "@/components/SystemStatus";
 
 const links = [
   { href: "#playbook", label: "Playbook" },
@@ -9,34 +10,19 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
-function sgTime() {
-  return new Intl.DateTimeFormat("en-SG", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Singapore",
-  }).format(new Date());
-}
-
 export default function TopBar() {
-  const [time, setTime] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const tick = () => setTime(sgTime());
-    tick();
-    const id = window.setInterval(tick, 15_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
       <div className="wrap flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.14em] text-lime">
+        <a href="#top" className="flex min-h-11 items-center gap-2.5 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.14em] text-lime">
           <span className="grid h-4 w-4 place-items-center border border-lime" aria-hidden="true">
             <span className="h-1.5 w-1.5 bg-lime" />
           </span>
-          REXMOND / SYSTEMS
+          <span>
+            REXMOND<span className="max-[359px]:hidden"> / SYSTEMS</span>
+          </span>
         </a>
 
         <nav aria-label="Sections" className="hidden items-center gap-7 md:flex">
@@ -51,12 +37,12 @@ export default function TopBar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
-          <span className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-6 md:ml-0">
+          <span className="hidden items-center gap-2 lg:flex">
             <span className="dot-live" aria-hidden="true" />
             <span className="label text-ink">Open to roles</span>
           </span>
-          <span className="label w-[5.5rem] text-right tabular-nums">{time ? `${time} SGT` : ""}</span>
+          <StatusMeter />
         </div>
 
         <button
@@ -73,6 +59,8 @@ export default function TopBar() {
           </span>
         </button>
       </div>
+
+      {!open && <RepairNote />}
 
       {open && (
         <nav id="mobile-menu" aria-label="Sections" className="border-t border-line md:hidden">
@@ -95,7 +83,6 @@ export default function TopBar() {
               <span className="dot-live" aria-hidden="true" />
               <span className="label text-ink">Open to roles</span>
             </span>
-            <span className="label tabular-nums">{time ? `${time} SGT` : ""}</span>
           </div>
         </nav>
       )}

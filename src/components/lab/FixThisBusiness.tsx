@@ -14,6 +14,7 @@ import {
   stances,
 } from "@/lib/lab/engine";
 import { scenarios } from "@/lib/lab/scenarios";
+import { repair } from "@/lib/system";
 
 const METHOD = ["Assess", "Diagnose", "Strategise", "Design", "Adopt", "Transform", "Optimise"];
 // How far along the methodology each stage lights up.
@@ -59,6 +60,7 @@ export default function FixThisBusiness() {
 
   function go(next: number) {
     setStage(next);
+    if (next === 4) repair("lab");
     // Keep the top of the module in view on small screens.
     const top = topRef.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });

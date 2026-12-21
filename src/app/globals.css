@@ -40,7 +40,6 @@ html {
 }
 
 body {
-  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.65;
@@ -71,6 +70,7 @@ body {
 }
 
 .section {
+  position: relative;
   border-top: 1px solid var(--line);
   padding-block: 3.5rem;
   scroll-margin-top: 3.5rem;
@@ -80,16 +80,6 @@ body {
   .section {
     padding-block: 5rem;
   }
-}
-
-/* Faint engineering grid behind dark sections. */
-.grid-bg {
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: -1px -1px;
-  mask-image: radial-gradient(ellipse 90% 80% at 30% 20%, #000 30%, transparent 85%);
 }
 
 /* ---------- type ---------- */
@@ -208,9 +198,12 @@ a:hover > .arrow {
     background-color 160ms ease;
 }
 
-.option:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
+/* Touch screens keep :hover after a tap, which would look like a choice. */
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
 }
 
 .option[aria-pressed="true"],
@@ -278,6 +271,189 @@ a:hover > .arrow {
   }
 }
 
+/* The headline's loose letter: hangs until the hero workflow is fixed. */
+.loose {
+  display: inline-block;
+  color: var(--signal);
+  transform: translateY(0.13em) rotate(16deg);
+  transform-origin: 15% 85%;
+  animation: hang 3.6s ease-in-out infinite;
+  transition:
+    transform 700ms cubic-bezier(0.34, 1.7, 0.5, 1),
+    color 400ms ease;
+}
+
+.loose.is-fixed {
+  color: inherit;
+  transform: none;
+  animation: none;
+}
+
+@keyframes hang {
+  0%,
+  100% {
+    transform: translateY(0.13em) rotate(16deg);
+  }
+  50% {
+    transform: translateY(0.13em) rotate(11deg);
+  }
+}
+
+.cell-fixed {
+  animation: cell-pop 600ms cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+@keyframes cell-pop {
+  from {
+    transform: scale(2.4);
+  }
+}
+
+/* The main line: runs through every section, fills as you scroll, and each
+   section's node lights up once its part of the system is fixed. */
+.spine {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .spine {
+    position: absolute;
+    display: block;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 37.5rem);
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .spine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--lime);
+    opacity: 0.55;
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .spine::after {
+      animation: fill-spine linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  .section::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 5.55rem;
+    left: calc(50% - 37.5rem - 4px);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--signal);
+    background: #331a16;
+    transition:
+      background-color 500ms ease,
+      border-color 500ms ease,
+      box-shadow 500ms ease;
+  }
+
+  [data-fixed~="playbook"] #playbook::before,
+  [data-fixed~="lab"] #lab::before,
+  [data-fixed~="human"] #human::before,
+  [data-fixed~="all"] #contact::before {
+    border-color: var(--lime);
+    background: var(--lime);
+    box-shadow: 0 0 0 4px var(--lime-soft);
+  }
+}
+
+@keyframes fill-spine {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Outcomes: the old number is struck out, then the new one lands. */
+.outcomes .before::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--signal);
+  transform-origin: left;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .outcomes .before::after {
+    transform: scaleX(0);
+    transition: transform 400ms ease calc(300ms + var(--i) * 180ms);
+  }
+
+  .outcomes .after {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 500ms ease calc(600ms + var(--i) * 180ms),
+      translate 500ms cubic-bezier(0.22, 1, 0.36, 1) calc(600ms + var(--i) * 180ms);
+  }
+
+  .outcomes.is-visible .before::after {
+    transform: none;
+  }
+
+  .outcomes.is-visible .after {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Win the Room: faces blink, trust changes pop. */
+.face path {
+  transition: d 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.face .blink {
+  transform-origin: 24px 27px;
+  animation: blink 4.5s infinite;
+}
+
+li:nth-child(2) > .face .blink {
+  animation-delay: -1.3s;
+}
+
+li:nth-child(3) > .face .blink {
+  animation-delay: -2.6s;
+}
+
+li:nth-child(4) > .face .blink {
+  animation-delay: -3.7s;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+.trust-pop {
+  animation: trust-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes trust-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
 /* Belief cards flip between the polite and the unfiltered version. */
 .flip {
   perspective: 1200px;
@@ -329,10 +505,16 @@ a:hover > .arrow {
 
 @media (prefers-reduced-motion: reduce) {
   .dot-live,
+  .loose,
+  .cell-fixed,
+  .trust-pop,
+  .face .blink,
   .fade-swap {
     animation: none;
   }
 
+  .loose,
+  .face path,
   .flip-inner {
     transition: none;
   }

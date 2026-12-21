@@ -1,7 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { type CaseStudy, caseStudies } from "@/lib/content";
+import { revealOnPhone } from "@/lib/scroll";
+import { repair } from "@/lib/system";
 
 type Answers = Record<string, number>;
 
@@ -44,7 +46,10 @@ export default function Playbook() {
       study={active}
       answer={answers[active.id]}
       reading={reading}
-      onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
+      onAnswer={(i) => {
+        setAnswers((prev) => ({ ...prev, [active.id]: i }));
+        repair("playbook");
+      }}
       onNext={next}
     />
   );
@@ -150,6 +155,7 @@ function CaseBody({
   onNext: () => void;
 }) {
   const { call } = study;
+  const questionRef = useRef<HTMLDivElement>(null);
   const picked = answer === undefined ? null : call.options[answer];
   const mine = call.options.find((o) => o.mine) ?? call.options[0];
   const revealed = reading || picked !== null;
@@ -164,7 +170,7 @@ function CaseBody({
       </div>
 
       {!reading && (
-        <div className="px-5 py-5 sm:px-8 sm:py-6">
+        <div ref={questionRef} className="px-5 py-5 sm:px-8 sm:py-6">
           <p className="font-medium">{call.question}</p>
           <div className="mt-3 grid gap-2" role="group" aria-label={call.question}>
             {call.options.map((o, i) => (
@@ -172,7 +178,10 @@ function CaseBody({
                 key={o.text}
                 type="button"
                 aria-pressed={answer === i}
-                onClick={() => onAnswer(i)}
+                onClick={() => {
+                  onAnswer(i);
+                  revealOnPhone(questionRef.current);
+                }}
                 className={`option flex min-h-12 items-center gap-3.5 px-4 py-3 text-[0.9375rem] ${
                   picked && answer !== i ? "text-muted" : ""
                 }`}

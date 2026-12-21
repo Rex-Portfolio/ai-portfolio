@@ -133,8 +133,8 @@ export default function FixThisBusiness() {
               ))}
             </dl>
 
-            <ul className="mt-6 grid gap-x-8 gap-y-1.5 text-sm text-muted sm:grid-cols-2">
-              {scenario.symptoms.map((s) => (
+            <ul className="mt-6 grid gap-x-8 gap-y-1.5 text-sm text-muted md:grid-cols-3">
+              {scenario.symptoms.slice(0, 3).map((s) => (
                 <li key={s} className="flex gap-2.5">
                   <span className="mt-[0.55rem] h-1 w-1 shrink-0 bg-signal" aria-hidden="true" />
                   {s}
@@ -142,7 +142,7 @@ export default function FixThisBusiness() {
               ))}
             </ul>
 
-            <p className="label mt-10">Where would you investigate first?</p>
+            <p className="label mt-8">Where would you investigate first?</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {scenario.areas.map((a, i) => (
                 <button
@@ -163,7 +163,7 @@ export default function FixThisBusiness() {
 
             <div className="actions mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-dim">
-                Illustrative simulation with fictional companies and figures. There&apos;s more than one good answer.
+                Fictional company and figures. More than one good answer.
               </p>
               <button type="button" className="btn btn-lime" disabled={!areaId} onClick={() => go(1)}>
                 Investigate this area <span className="arrow">→</span>

@@ -1,128 +1,113 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-type Step = { name: string; flag?: string };
+type Step = { name: string; flag?: string; fix?: string };
 
-const views = {
-  before: {
-    steps: [
-      { name: "Application received" },
-      { name: "Manual document check", flag: "manual" },
-      { name: "Re-key into spreadsheet", flag: "re-keyed" },
-      { name: "Credit assessment", flag: "manual" },
-      { name: "Manager sign-off", flag: "queue" },
-      { name: "Decision" },
-    ] as Step[],
-    time: "Half a day",
-  },
-  after: {
-    steps: [
-      { name: "Application received" },
-      { name: "Singpass / MyInfo verified data" },
-      { name: "Automated scoring engine" },
-      { name: "Decision" },
-    ] as Step[],
-    time: "< 2 mins",
-  },
-};
+// A real underwriting workflow. Steps with a `fix` are the ones that were removed or automated.
+const steps: Step[] = [
+  { name: "Application received" },
+  { name: "Manual document check", flag: "manual", fix: "Singpass / MyInfo verified data" },
+  { name: "Re-key into spreadsheet", flag: "re-keyed", fix: "Gone. Nothing left to re-key" },
+  { name: "Credit assessment", flag: "manual", fix: "Automated scoring engine" },
+  { name: "Manager sign-off", flag: "queue", fix: "Gone. No more queue" },
+  { name: "Decision" },
+];
+const broken = steps.flatMap((s, i) => (s.fix ? [i] : []));
 
-type View = keyof typeof views;
-
-/** Hero panel: a real workflow, before and after. Cycles until someone takes over. */
+/** Hero panel: visitors fix a real workflow, one red step at a time. */
 export default function SystemMap() {
-  const [view, setView] = useState<View>("before");
-  const [auto, setAuto] = useState(true);
-
-  useEffect(() => {
-    if (!auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setView((v) => (v === "before" ? "after" : "before")), 3800);
-    return () => window.clearInterval(id);
-  }, [auto]);
-
-  const current = views[view];
-  const after = view === "after";
+  const [fixed, setFixed] = useState<number[]>([]);
+  const left = broken.length - fixed.length;
+  const done = left === 0;
 
   return (
     <div className="panel relative overflow-hidden bg-surface/80 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <span className="label">System / 001 · Underwriting</span>
-        <span className="flex items-center gap-2">
-          <span className="dot-live" aria-hidden="true" />
-          <span className="label label-lime">Live</span>
-        </span>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2">
+        <span className="label">Loan underwriting</span>
+        <button
+          type="button"
+          className="label label-lime inline-flex min-h-9 items-center"
+          onClick={() => setFixed(done ? [] : broken)}
+        >
+          {done ? "Break it again ↺" : "Fix it all"}
+        </button>
       </div>
 
-      <div className="flex gap-1 border-b border-line p-1.5" role="tablist" aria-label="Workflow view">
-        {(["before", "after"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            role="tab"
-            aria-selected={view === v}
-            onClick={() => {
-              setAuto(false);
-              setView(v);
-            }}
-            className={`flex-1 rounded-[4px] py-2.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] transition-colors duration-200 ${
-              view === v ? (v === "after" ? "bg-lime text-bg" : "bg-signal-soft text-signal") : "text-muted hover:text-ink"
-            }`}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-
-      <div className="px-5 pt-5 pb-4" role="tabpanel">
-        <ol key={view} className="fade-swap relative min-h-[17.5rem]">
-          {current.steps.map((step, i) => (
-            <li key={step.name} className="relative flex items-center gap-3 pb-3 last:pb-0">
-              {i < current.steps.length - 1 && (
+      <div className="px-5 pt-4 pb-3">
+        <p className="font-display text-lg font-medium tracking-tight">
+          {done ? "Fixed. Now get people to trust it." : "This system is slow. Tap the red steps."}
+        </p>
+        <ol className="mt-3">
+          {steps.map((step, i) => {
+            const isFixed = fixed.includes(i);
+            const good = done || isFixed;
+            const row = (
+              <>
                 <span
-                  className={`absolute top-6 left-[0.6875rem] h-[calc(100%-0.75rem)] w-px ${
-                    after ? "bg-lime/50" : "bg-line-strong"
+                  className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.6875rem] transition-colors duration-300 ${
+                    good
+                      ? "border-lime bg-[#2a3214] text-lime"
+                      : step.fix
+                        ? "border-signal/60 bg-[#331a16] text-signal"
+                        : "border-line-strong bg-surface-2 text-muted"
                   }`}
-                  aria-hidden="true"
-                />
-              )}
-              <span
-                className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.6875rem] ${
-                  after
-                    ? "border-lime bg-lime-soft text-lime"
-                    : step.flag
-                      ? "border-signal/60 bg-signal-soft text-signal"
-                      : "border-line-strong bg-surface-2 text-muted"
-                }`}
-              >
-                {i + 1}
-              </span>
-              <span className="flex-1 text-sm">{step.name}</span>
-              {step.flag && (
-                <span className="rounded-[3px] border border-signal/40 px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-wider text-signal">
-                  {step.flag}
+                >
+                  {isFixed ? "✓" : i + 1}
                 </span>
-              )}
-            </li>
-          ))}
+                <span key={String(isFixed)} className={`flex-1 text-left text-sm ${isFixed ? "fade-swap text-lime" : ""}`}>
+                  {isFixed ? step.fix : step.name}
+                </span>
+                {step.flag && !isFixed && (
+                  <span className="rounded-[3px] border border-signal/40 px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-wider text-signal">
+                    {step.flag}
+                  </span>
+                )}
+              </>
+            );
+            return (
+              <li key={step.name} className="relative">
+                {i < steps.length - 1 && (
+                  <span
+                    className={`absolute top-1/2 left-[0.6875rem] h-full w-px transition-colors duration-300 ${good ? "bg-lime/50" : "bg-line-strong"}`}
+                    aria-hidden="true"
+                  />
+                )}
+                {step.fix ? (
+                  <button
+                    type="button"
+                    aria-pressed={isFixed}
+                    aria-label={isFixed ? `Fixed: ${step.fix}` : `Fix: ${step.name}`}
+                    onClick={() => setFixed((prev) => (isFixed ? prev.filter((n) => n !== i) : [...prev, i]))}
+                    className="group flex min-h-11 w-full items-center gap-3 rounded-[4px] transition-colors hover:bg-surface-2"
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <div className="flex min-h-11 items-center gap-3">{row}</div>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </div>
 
-      <div className="grid grid-cols-3 border-t border-line">
-        <div className="col-span-2 border-r border-line px-5 py-3.5">
-          <p className="label">Cycle time</p>
+      <div className="grid min-h-[6.5rem] grid-cols-[1fr_auto] border-t border-line" aria-live="polite">
+        <div className="px-5 py-3.5">
+          <p className="label">Time per application</p>
           <p
-            key={view}
-            className={`fade-swap font-display text-2xl font-semibold tracking-tight ${
-              after ? "text-lime" : "text-signal"
-            }`}
+            key={String(done)}
+            className={`fade-swap font-display text-2xl font-semibold tracking-tight ${done ? "text-lime" : "text-signal"}`}
           >
-            {current.time}
-            <span className="block text-sm font-normal tracking-normal text-muted sm:ml-2 sm:inline">per application</span>
+            {done ? "Under 2 mins" : "Half a day"}
+          </p>
+          <p className="text-xs text-muted">
+            {done ? "A real result, from half a day." : fixed.length ? "One slow step still holds up the rest." : "Before I got to it."}
           </p>
         </div>
-        <div className="px-5 py-3.5">
-          <p className="label">Steps</p>
-          <p className="font-display text-2xl font-semibold tracking-tight">{current.steps.length}</p>
+        <div className="border-l border-line px-5 py-3.5">
+          <p className="label">To fix</p>
+          <p className="font-display text-2xl font-semibold tracking-tight">{left}</p>
         </div>
       </div>
     </div>

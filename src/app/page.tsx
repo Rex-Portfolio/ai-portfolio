@@ -1,11 +1,10 @@
-import AnimatedSection, { AnimatedReveal } from "@/components/AnimatedSection";
+import AnimatedSection from "@/components/AnimatedSection";
 import Beliefs from "@/components/Beliefs";
-import DiagnosticForm from "@/components/DiagnosticForm";
-import FixThisBusiness from "@/components/lab/FixThisBusiness";
+import LabTabs from "@/components/lab/LabTabs";
 import Playbook from "@/components/Playbook";
 import SystemMap from "@/components/SystemMap";
 import TopBar from "@/components/TopBar";
-import { exploring, outcomes, principles } from "@/lib/content";
+import { exploring, outcomes } from "@/lib/content";
 import { EMAIL, LINKEDIN_URL, RESUME_URL } from "@/lib/site";
 
 function SectionHead({
@@ -20,7 +19,7 @@ function SectionHead({
   description?: string;
 }) {
   return (
-    <div className="mb-10 grid gap-6 lg:mb-14 lg:grid-cols-[14rem_1fr]">
+    <div className="mb-8 grid gap-4 lg:mb-10 lg:gap-6 lg:grid-cols-[14rem_1fr]">
       <p className="label label-lime pt-2">
         {index} / {name}
       </p>
@@ -63,13 +62,11 @@ export default function Home() {
                 I don&apos;t just fix problems. I question why they exist in the first place.
               </p>
               <p className="mt-4 max-w-xl leading-relaxed text-muted">
-                I work where business, operations and technology meet. I find what&apos;s broken, challenge the
-                assumptions behind it, bring people with the change, and use technology (AI included) only where it
-                earns its place.
+                Business transformation and change management, with AI only where it earns its place.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <a href="#lab" className="btn btn-lime">
-                  See how I think <span className="arrow">→</span>
+                <a href="#playbook" className="btn btn-lime">
+                  See what I&apos;ve fixed <span className="arrow">→</span>
                 </a>
                 <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                   Resume <span className="arrow">↗</span>
@@ -86,19 +83,6 @@ export default function Home() {
             </div>
 
             <SystemMap />
-          </div>
-
-          {/* Principles */}
-          <div className="relative border-t border-line">
-            <ol className="wrap grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
-              {principles.map((p) => (
-                <li key={p.index} className="group py-7 md:px-7 md:first:pl-0 md:last:pr-0">
-                  <p className="font-mono text-xs text-dim transition-colors group-hover:text-lime">{p.index}</p>
-                  <p className="mt-2 font-display text-xl font-semibold tracking-tight">{p.title}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{p.line}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
@@ -122,11 +106,24 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 02 / The Diagnostic Lab */}
-        <AnimatedSection id="lab" className="section">
+        {/* 02 / The Transformation Playbook */}
+        <AnimatedSection id="playbook" className="section">
           <div className="wrap">
             <SectionHead
               index="02"
+              name="The Playbook"
+              title="Six real problems. What would you do?"
+              description="Make your call, then see mine. Only three of these needed AI."
+            />
+            <Playbook />
+          </div>
+        </AnimatedSection>
+
+        {/* 03 / The Diagnostic Lab */}
+        <AnimatedSection id="lab" className="section">
+          <div className="wrap">
+            <SectionHead
+              index="03"
               name="The Diagnostic Lab"
               title={
                 <>
@@ -135,90 +132,26 @@ export default function Home() {
                   <span className="text-lime">Diagnose something.</span>
                 </>
               }
-              description="A struggling company, a tight budget, sceptical people and 90 days. Find the real problem, make your moves, land the change, and see what happens. This is how I approach every engagement."
+              description="Find the real problem, pick your moves, land the change. This is how I work."
             />
-            <FixThisBusiness />
-
-            <div className="mt-16 grid gap-6 lg:mt-24 lg:grid-cols-[14rem_1fr]">
-              <p className="label pt-2">02.b / Bring your own</p>
-              <div>
-                <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Got a real problem? Run it through the diagnostic.
-                </h3>
-                <p className="mt-3 max-w-2xl text-muted">
-                  AI is one tool in the kit, used when it earns its place. Here it earns it: describe a business
-                  problem and get a structured assessment, with the reasoning shown step by step.
-                </p>
-                <div className="mt-8">
-                  <DiagnosticForm />
-                </div>
-              </div>
-            </div>
-          </div>
-        </AnimatedSection>
-
-        {/* 03 / The Transformation Playbook */}
-        <AnimatedSection id="playbook" className="section">
-          <div className="wrap">
-            <SectionHead
-              index="03"
-              name="The Playbook"
-              title="Problems I've actually fixed."
-              description="Real projects, real numbers. What wasn't working, what I did about it, how the people came with it, and what changed."
-            />
-            <Playbook />
+            <LabTabs />
           </div>
         </AnimatedSection>
 
         {/* 04 / The Human Behind the Systems */}
         <AnimatedSection id="human" className="section">
           <div className="wrap">
-            <SectionHead index="04" name="The Human" title="The person behind the systems." />
-
-            <div className="grid gap-10 lg:grid-cols-[14rem_1fr]">
-              <div className="hidden lg:block" />
-              <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <div className="space-y-5 text-[1.0625rem] leading-relaxed text-muted">
-                  <p className="font-display text-2xl leading-snug tracking-tight text-ink sm:text-[1.75rem]">
-                    I learned to build because I had to. In a small team, you don&apos;t wait for engineering
-                    bandwidth. You figure it out.
-                  </p>
-                  <p>
-                    I&apos;ve built a lending operation&apos;s platforms from scratch, automated the work nobody wanted
-                    to do, and redesigned how whole departments run. Most of it happened with limited resources, which
-                    turned out to be the best teacher: when you can&apos;t throw money or headcount at a problem, you
-                    have to fix the actual problem.
-                  </p>
-                  <p>
-                    I&apos;m happiest with a hard, messy operational problem and the freedom to take it apart. I care
-                    about efficiency, but mostly I care about understanding why something is broken before anyone starts
-                    buying software to fix it.
-                  </p>
-                </div>
-
-                <AnimatedReveal className="panel self-start">
-                  <div className="flex items-center justify-between border-b border-line px-5 py-3">
-                    <span className="label">Currently exploring</span>
-                    <span className="flex items-center gap-2">
-                      <span className="dot-live" aria-hidden="true" />
-                      <span className="label label-lime">Live journal</span>
-                    </span>
-                  </div>
-                  <ul className="divide-y divide-line">
-                    {exploring.map((item, i) => (
-                      <li key={item} className="flex items-center gap-4 px-5 py-3.5">
-                        <span className="font-mono text-xs text-dim">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="text-[0.9375rem]">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </AnimatedReveal>
-              </div>
-            </div>
-
-            <div className="mt-16 lg:mt-20">
-              <Beliefs />
-            </div>
+            <SectionHead
+              index="04"
+              name="The Human"
+              title="I learned to build because I had to."
+              description="Small teams don't wait for engineering bandwidth. And when you can't throw money or headcount at a problem, you have to fix the actual problem."
+            />
+            <Beliefs />
+            <p className="mt-8 text-sm leading-relaxed text-muted">
+              <span className="label label-lime mr-3">Exploring</span>
+              {exploring.join(" · ")}
+            </p>
           </div>
         </AnimatedSection>
 
@@ -232,8 +165,7 @@ export default function Home() {
               <span className="mt-2 block text-lime">Let&apos;s take it apart.</span>
             </h2>
             <p className="mt-6 max-w-xl text-muted">
-              Open to roles in AI and business transformation across Singapore and the region. Always happy to talk
-              shop with operators and founders.
+              Open to roles in AI and business transformation, in Singapore and the region.
             </p>
 
             <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">

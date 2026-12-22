@@ -1,4 +1,5 @@
 import AnimatedSection from "@/components/AnimatedSection";
+import Builds from "@/components/Builds";
 import LabTabs from "@/components/lab/LabTabs";
 import Playbook from "@/components/Playbook";
 import SignalGrid from "@/components/SignalGrid";
@@ -173,10 +174,29 @@ export default function Home() {
           </div>
         </AnimatedSection>
 
+        {/* 05 / The Builds */}
+        <AnimatedSection id="builds" className="section">
+          <div className="wrap">
+            <SectionHead
+              index="05"
+              name="The Builds"
+              title={
+                <>
+                  I don&apos;t just recommend systems.
+                  <br />
+                  <span className="text-lime">I build them and run them.</span>
+                </>
+              }
+              description="Apps I designed, built and shipped myself, used every day by real people."
+            />
+            <Builds />
+          </div>
+        </AnimatedSection>
+
         {/* Contact */}
         <AnimatedSection id="contact" className="section relative overflow-hidden">
           <div className="wrap relative">
-            <p className="label label-lime">05 / Contact</p>
+            <p className="label label-lime">06 / Contact</p>
             <h2 className="display mt-6 text-[2rem] sm:text-6xl">
               Got a system that doesn&apos;t work?
               <span className="mt-2 block text-lime">Let&apos;s take it apart.</span>

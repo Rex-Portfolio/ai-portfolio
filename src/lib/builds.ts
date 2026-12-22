@@ -1,0 +1,119 @@
+// Apps and games built and shipped outside work. Every screenshot uses made-up data.
+export type Shot = { src: string; alt: string; w: number; h: number };
+export type Build = {
+  name: string;
+  kind: string;
+  problem: string;
+  does: string[];
+  stack: string[];
+  status: string;
+  shots: Shot[];
+};
+
+const shot = (src: string, alt: string, w: number, h: number): Shot => ({ src: `/builds/${src}.jpg`, alt, w, h });
+const phone = (src: string, alt: string) => shot(src, alt, 693, 1500);
+const wide = (src: string, alt: string, h = 820) => shot(src, alt, 1280, h);
+
+export const builds: Build[] = [
+  {
+    name: "ZFC Coach",
+    kind: "Coaching app for a personal training studio",
+    problem: "Every client's program lived in a spreadsheet tab, and sessions were logged by hand.",
+    does: [
+      "Programs become day cards, with targets that change by phase",
+      "Log a session for two clients at once, one tap per set",
+      "Booking, progress and milestones in the same place",
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "Postgres access rules", "Vercel"],
+    status: "Live at Zone Fitness Collective",
+    shots: [
+      phone("zfc-1", "ZFC Coach: the coach's day, with each client's next session"),
+      shot("zfc-2", "ZFC Coach: one session shared by two clients, switch with a tab", 347, 750),
+      phone("zfc-3", "ZFC Coach: logging a set with the number pad"),
+      shot("zfc-4", "ZFC Coach: a client's progress on one exercise over time", 347, 750),
+      shot("zfc-5", "ZFC Coach: a client's page, with what comes next and last time's weights", 347, 750),
+    ],
+  },
+  {
+    name: "Sprout",
+    kind: "Baby care tracker for new parents",
+    problem: "Two parents, two phones, and a notes app nobody could trust at 3 am.",
+    does: [
+      "One tap to log, synced across phones, works with no signal",
+      "Feeding and solids plan where every fact links to its source",
+      "Growth charts, check-ups, reminders and home-screen widgets",
+    ],
+    stack: ["JavaScript", "Installable web app", "Supabase", "Vercel functions", "Web Push"],
+    status: "Private, in daily use",
+    shots: [
+      phone("sprout-1", "Sprout: a whole day at a glance, feeds, nappies and sleep"),
+      phone("sprout-2", "Sprout: milk pumped and drunk this week"),
+      phone("sprout-3", "Sprout: this week's solids plan, one new food at a time"),
+      phone("sprout-4", "Sprout: weight on the growth curves"),
+      phone("sprout-5", "Sprout: milestones for her age"),
+    ],
+  },
+  {
+    name: "Household finance",
+    kind: "Replaced a household expenses spreadsheet",
+    problem: "Splitting shared costs each month took an evening of copying statements into a sheet.",
+    does: [
+      "Reads bank and card statements in the browser, never uploads them",
+      "Guesses the category and who pays, and learns from past months",
+      "Double-entry checks, so every transfer matches its other side",
+    ],
+    stack: ["React", "TypeScript", "Vite", "Encrypted cloud backup", "Vercel"],
+    status: "Private, used every month",
+    shots: [
+      wide("finance-1", "Household finance: one month, and what to take from the joint account"),
+      wide("finance-2", "Household finance: reviewing a transaction, one tap to sort it"),
+      wide("finance-3", "Household finance: spending over the year"),
+      wide("finance-4", "Household finance: month by month, with what is still owed"),
+      wide("finance-5", "Household finance: rules and smart checks"),
+    ],
+  },
+];
+
+export type Side = { name: string; kind: string; line: string; stack: string; shots: Shot[] };
+
+export const sideBuilds: Side[] = [
+  {
+    name: "Hubbub",
+    kind: "Party games",
+    line: "21 party games. One big screen, everyone plays on their own phone. No app, no accounts.",
+    stack: "Node.js · Live updates to every phone",
+    shots: [
+      wide("hubbub-1", "Hubbub: the big screen as players join", 800),
+      phone("hubbub-2", "Hubbub: a player's phone after joining"),
+      wide("hubbub-3", "Hubbub: the rules of the first game on the big screen", 800),
+      phone("hubbub-4", "Hubbub: the phone becomes the controller"),
+      wide("hubbub-5", "Hubbub: the pot grows while everyone holds on", 800),
+    ],
+  },
+  {
+    name: "Life RPG",
+    kind: "Game",
+    line: "A stick-figure life sim: 28 days to train, work and win the tournament. Solo or with friends.",
+    stack: "React · TypeScript · WebSockets",
+    shots: [
+      phone("liferpg-1", "Life RPG: the town map"),
+      phone("liferpg-2", "Life RPG: the gym, with a random event"),
+      phone("liferpg-3", "Life RPG: a timing minigame"),
+      phone("liferpg-4", "Life RPG: the arena ladder"),
+      phone("liferpg-5", "Life RPG: a fight"),
+    ],
+  },
+  {
+    name: "Nimbrune",
+    kind: "Game, in alpha",
+    line: "An original creature-collecting idle game, with its own creatures, world and battles.",
+    stack: "React · TypeScript",
+    shots: [
+      phone("nimbrune-1", "Nimbrune: the opening screen"),
+      phone("nimbrune-2", "Nimbrune: choosing a first creature"),
+      phone("nimbrune-3", "Nimbrune: home, with the team out exploring"),
+      phone("nimbrune-4", "Nimbrune: an automatic battle"),
+      phone("nimbrune-5", "Nimbrune: a summon"),
+    ],
+  },
+];

@@ -374,7 +374,7 @@ a:hover > .arrow {
 
   [data-fixed~="playbook"] #playbook::before,
   [data-fixed~="lab"] #lab::before,
-  [data-fixed~="human"] #human::before,
+  [data-fixed~="human"] #change::before,
   [data-fixed~="all"] #contact::before {
     border-color: var(--lime);
     background: var(--lime);

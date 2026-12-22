@@ -94,7 +94,7 @@ export default function FixThisBusiness() {
           {METHOD.map((step, i) => (
             <li key={step} className="flex items-center gap-1">
               <span
-                className={`font-mono text-[0.6875rem] uppercase tracking-[0.1em] transition-colors duration-300 ${
+                className={`font-mono text-[0.75rem] uppercase tracking-[0.1em] transition-colors duration-300 ${
                   i < METHOD_PROGRESS[stage] ? "text-lime" : "text-dim"
                 }`}
               >
@@ -303,7 +303,7 @@ export default function FixThisBusiness() {
                   >
                     <p className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                       <span className="font-medium">{person.name}</span>
-                      <span className="label !text-[0.6875rem] sm:text-right">{person.role}</span>
+                      <span className="label !text-[0.75rem] sm:text-right">{person.role}</span>
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-muted">&ldquo;{person.quote}&rdquo;</p>
                     <p
@@ -443,7 +443,7 @@ export default function FixThisBusiness() {
                           className={`h-1.5 w-1.5 shrink-0 rounded-full ${n.good ? "bg-lime" : "bg-signal"}`}
                           aria-hidden="true"
                         />
-                        <span className="label !text-[0.6875rem]">Change</span>
+                        <span className="label !text-[0.75rem]">Change</span>
                         {n.title}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-muted">{n.lesson}</p>

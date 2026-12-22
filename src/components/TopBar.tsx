@@ -31,7 +31,7 @@ export default function TopBar() {
             <a
               key={link.href}
               href={link.href}
-              className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:text-lime"
+              className="font-mono text-[0.75rem] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:text-lime"
             >
               {link.label}
             </a>
@@ -51,7 +51,7 @@ export default function TopBar() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
-          className="-mr-2 flex h-11 items-center gap-2 px-2 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted md:hidden"
+          className="-mr-2 flex h-11 items-center gap-2 px-2 font-mono text-[0.75rem] uppercase tracking-[0.14em] text-muted md:hidden"
         >
           {open ? "Close" : "Menu"}
           <span className="flex w-4 flex-col gap-[3px]" aria-hidden="true">

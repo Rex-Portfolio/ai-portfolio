@@ -98,7 +98,7 @@ body {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -529,5 +529,44 @@ li:nth-child(4) > .face .blink {
   .face path,
   .flip-inner {
     transition: none;
+  }
+}
+
+/* Screenshot viewer. The size is set here, not left to the image's own size, which the
+   image optimiser under-reports on sharp screens. A wide screenshot on an upright phone
+   is turned sideways, so it fills the screen and stays readable. */
+.viewer-shot {
+  --chrome: 10rem;
+  width: min(100%, calc(var(--w) * 1px), calc((100dvh - var(--chrome)) * var(--ratio)));
+  max-width: none;
+  height: auto;
+}
+
+.viewer-turn {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 639px) {
+  .viewer-turn {
+    display: block;
+  }
+
+  .viewer-shot[data-wide="true"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(calc(100dvh - var(--chrome)), calc((100vw - 2rem) * var(--ratio)), calc(var(--w) * 1px));
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+/* A phone held sideways has little height: give it all to the screenshot. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .viewer-shot {
+    --chrome: 2rem;
+  }
+
+  .viewer-caption {
+    display: none;
   }
 }

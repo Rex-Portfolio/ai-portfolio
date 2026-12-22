@@ -225,7 +225,7 @@ export default function DiagnosticForm() {
                     {LEVELS.map((level) => (
                       <span
                         key={level.id}
-                        className={`rounded-md border px-2 py-2 text-center font-mono text-[0.6875rem] uppercase tracking-wider ${
+                        className={`rounded-md border px-2 py-2 text-center font-mono text-[0.75rem] uppercase tracking-wider ${
                           result.verdict.level === level.id
                             ? "border-lime bg-lime text-bg"
                             : "border-line text-dim"
@@ -252,7 +252,7 @@ export default function DiagnosticForm() {
                       <li key={i} className="grid grid-cols-[1.25rem_4.25rem_1fr] items-start gap-2">
                         <span className="font-mono text-xs leading-6 text-dim">{i + 1}</span>
                         <span
-                          className={`mt-0.5 rounded-[3px] border px-1.5 py-0.5 text-center font-mono text-[0.6875rem] uppercase tracking-wider ${
+                          className={`mt-0.5 rounded-[3px] border px-1.5 py-0.5 text-center font-mono text-[0.75rem] uppercase tracking-wider ${
                             ACTOR_STYLE[step.actor] ?? "border-line text-dim"
                           }`}
                         >

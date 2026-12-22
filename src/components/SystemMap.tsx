@@ -34,7 +34,7 @@ export default function SystemMap() {
         <span className="label">Loan underwriting</span>
         <button
           type="button"
-          className="label label-lime inline-flex min-h-9 items-center"
+          className="label label-lime -my-1 -mr-2 inline-flex min-h-11 items-center px-2"
           onClick={() => update(done ? [] : broken)}
         >
           {done ? "Break it again ↺" : "Fix it all"}
@@ -52,7 +52,7 @@ export default function SystemMap() {
             const row = (
               <>
                 <span
-                  className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.6875rem] transition-colors duration-300 ${
+                  className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-[0.75rem] transition-colors duration-300 ${
                     good
                       ? "border-lime bg-[#272b18] text-lime"
                       : step.fix
@@ -66,7 +66,7 @@ export default function SystemMap() {
                   {isFixed ? step.fix : step.name}
                 </span>
                 {step.flag && !isFixed && (
-                  <span className="rounded-[3px] border border-signal/40 px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-wider text-signal">
+                  <span className="rounded-[3px] border border-signal/40 px-1.5 py-0.5 font-mono text-[0.75rem] uppercase tracking-wider text-signal">
                     {step.flag}
                   </span>
                 )}

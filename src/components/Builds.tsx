@@ -2,11 +2,31 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { builds, games, type Build, type Shot } from "@/lib/builds";
 
-/** Full-screen view of one screenshot. Closes on Escape, a tap outside, or the button. */
-function Viewer({ shot, onClose }: { shot: Shot; onClose: () => void }) {
+/**
+ * Full-screen view of a project's screenshots, one at a time.
+ * Move with the buttons, the arrow keys or a swipe. Closes on Escape, a tap outside, or the button.
+ */
+function Viewer({
+  shots,
+  index,
+  onStep,
+  onClose,
+}: {
+  shots: Shot[];
+  index: number;
+  onStep: (by: number) => void;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const shot = shots[index];
+  const wide = shot.w > shot.h;
+  // "Hubbub: the big screen as players join" reads as "The big screen as players join".
+  const caption = shot.alt.replace(/^[^:]+: /, "").replace(/^./, (c) => c.toUpperCase());
 
   useEffect(() => {
     // Keyboard users land on Close, and go back to the thumbnail they came from.
@@ -14,10 +34,15 @@ function Viewer({ shot, onClose }: { shot: Shot; onClose: () => void }) {
     closeButton.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      // Close is the only control, so Tab stays on it.
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+      // Tab stays inside the viewer.
       if (e.key === "Tab") {
+        const stops = [...(dialog.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+        if (!stops.length) return;
         e.preventDefault();
-        closeButton.current?.focus();
+        const at = stops.indexOf(document.activeElement as HTMLButtonElement);
+        stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
       }
     };
     const before = document.body.style.overflow;
@@ -28,42 +53,78 @@ function Viewer({ shot, onClose }: { shot: Shot; onClose: () => void }) {
       window.removeEventListener("keydown", key);
       opener?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [onClose, onStep]);
+
+  // A sideways swipe moves to the next or previous screenshot.
+  function onTouchEnd(e: React.TouchEvent) {
+    const from = touch.current;
+    touch.current = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) onStep(dx < 0 ? 1 : -1);
+  }
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label={shot.alt}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+      onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={onTouchEnd}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/90 p-4 backdrop-blur-sm"
     >
       <Image
+        key={shot.src}
         src={shot.src}
         alt={shot.alt}
         width={shot.w}
         height={shot.h}
-        sizes="100vw"
-        className="max-h-[88vh] w-auto rounded-md border border-line object-contain"
-        style={{ maxWidth: "min(100%, 1280px)" }}
+        sizes={wide ? "(max-width: 639px) 160vw, min(100vw, 1280px)" : "(max-width: 639px) 100vw, 480px"}
+        data-wide={wide}
+        onClick={(e) => e.stopPropagation()}
+        className="viewer-shot fade-swap rounded-md border border-line"
+        style={{ "--ratio": shot.w / shot.h, "--w": shot.w } as React.CSSProperties}
       />
-      <button ref={closeButton} type="button" onClick={onClose} className="btn btn-ghost absolute right-4 top-4">
+
+      <p className="absolute top-4 left-4 flex min-h-12 items-center font-mono text-xs text-muted" aria-live="polite">
+        {index + 1} / {shots.length}
+      </p>
+      <button ref={closeButton} type="button" onClick={onClose} className="btn btn-ghost absolute top-4 right-4 bg-bg/70">
         Close
       </button>
+
+      <div
+        className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" onClick={() => onStep(-1)} aria-label="Previous screenshot" className="btn btn-ghost bg-bg/70 px-4">
+          <span aria-hidden="true">←</span>
+        </button>
+        <p className="viewer-caption min-w-0 text-center text-sm leading-snug text-muted">
+          {caption}
+          {wide && <span className="viewer-turn mt-1 font-mono text-xs">Turn your phone to read it.</span>}
+        </p>
+        <button type="button" onClick={() => onStep(1)} aria-label="Next screenshot" className="btn btn-ghost bg-bg/70 px-4">
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </div>
   );
 }
 
-function Strip({ shots, open }: { shots: Shot[]; open: (s: Shot) => void }) {
+function Strip({ shots, open }: { shots: Shot[]; open: (index: number) => void }) {
   return (
     <div className="-mx-5 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:thin]">
-      {shots.map((s) => {
+      {shots.map((s, i) => {
         const tall = s.h > s.w;
         return (
           <button
             key={s.src}
             type="button"
-            onClick={() => open(s)}
+            onClick={() => open(i)}
             aria-label={`Enlarge: ${s.alt}`}
             className={`group relative shrink-0 snap-start overflow-hidden rounded-md border border-line bg-surface-2 transition-colors hover:border-lime/60 ${
               tall ? "w-[42%] sm:w-[31%]" : "w-[88%]"
@@ -93,16 +154,22 @@ const all = [...builds, ...games];
 /** One project on screen at a time, picked from a row of tabs. */
 export default function Builds() {
   const [current, setCurrent] = useState<Build>(builds[0]);
-  const [shown, setShown] = useState<Shot | null>(null);
+  // Which of the current project's screenshots is enlarged, if any.
+  const [shown, setShown] = useState<number | null>(null);
   const close = useCallback(() => setShown(null), []);
+  const count = current.shots.length;
+  const step = useCallback(
+    (by: number) => setShown((i) => (i === null ? i : (i + by + count) % count)),
+    [count],
+  );
   const tabs = useRef<HTMLDivElement>(null);
 
   // Arrow keys move between tabs, as people expect from a tab list.
   function onKeyDown(e: React.KeyboardEvent) {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
+    const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!by) return;
     e.preventDefault();
-    const next = all[(all.indexOf(current) + step + all.length) % all.length];
+    const next = all[(all.indexOf(current) + by + all.length) % all.length];
     setCurrent(next);
     tabs.current?.querySelector<HTMLButtonElement>(`[data-tab="${next.name}"]`)?.focus();
   }
@@ -175,7 +242,7 @@ export default function Builds() {
         </div>
         <div className="min-w-0 self-center">
           <Strip shots={current.shots} open={setShown} />
-          <p className="mt-2 font-mono text-[0.6875rem] text-muted">
+          <p className="mt-2 font-mono text-[0.75rem] text-muted">
             {current.shots.length} screens. Swipe for more, tap one to enlarge.
           </p>
         </div>
@@ -185,7 +252,9 @@ export default function Builds() {
         Every screenshot here uses made-up people and numbers. The real data stays private.
       </p>
 
-      {shown && <Viewer shot={shown} onClose={close} />}
+      {/* Drawn on the page itself, so a section that is still sliding in cannot shift it. */}
+      {shown !== null &&
+        createPortal(<Viewer shots={current.shots} index={shown} onStep={step} onClose={close} />, document.body)}
     </>
   );
 }

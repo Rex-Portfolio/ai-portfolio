@@ -103,7 +103,7 @@ export default function Playbook() {
                   </span>
                   <span className="flex-1">
                     <span className="block font-medium leading-snug">{c.title}</span>
-                    <span className="label mt-0.5 block !text-[0.6875rem]">{c.tag}</span>
+                    <span className="label mt-0.5 block !text-[0.75rem]">{c.tag}</span>
                   </span>
                   <span className="font-display text-base font-semibold tracking-tight text-muted group-aria-expanded:text-lime sm:text-lg">
                     {c.metric.value}

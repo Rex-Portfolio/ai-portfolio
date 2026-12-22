@@ -6,7 +6,7 @@ import { RepairNote, StatusMeter } from "@/components/SystemStatus";
 const links = [
   { href: "#playbook", label: "Playbook" },
   { href: "#lab", label: "Lab" },
-  { href: "#human", label: "Human" },
+  { href: "#change", label: "Change" },
   { href: "#builds", label: "Builds" },
   { href: "#contact", label: "Contact" },
 ];

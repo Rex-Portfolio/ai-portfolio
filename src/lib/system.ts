@@ -8,7 +8,7 @@ export const parts = [
   { id: "workflow", href: "#top", todo: "Fix the workflow", done: "Workflow fixed" },
   { id: "playbook", href: "#playbook", todo: "Make a call", done: "Call made" },
   { id: "lab", href: "#lab", todo: "Diagnose a business", done: "Business diagnosed" },
-  { id: "human", href: "#human", todo: "Win the room", done: "Room won" },
+  { id: "human", href: "#change", todo: "Win the room", done: "Room won" },
 ] as const;
 
 export type PartId = (typeof parts)[number]["id"];

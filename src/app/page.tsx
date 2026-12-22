@@ -141,12 +141,12 @@ export default function Home() {
           </div>
         </AnimatedSection>
 
-        {/* 04 / The Human Behind the Systems */}
-        <AnimatedSection id="human" className="section">
+        {/* 04 / The Change: winning the room */}
+        <AnimatedSection id="change" className="section">
           <div className="wrap">
             <SectionHead
               index="04"
-              name="The Human"
+              name="The Change"
               title={
                 <>
                   The system is ready.

@@ -7,6 +7,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -80,6 +81,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         {children}
+        {/* Visitor counts only: no cookies, nothing that identifies a person. */}
+        <Analytics />
       </body>
     </html>
   );

@@ -56,7 +56,7 @@ export default function Home() {
 
           <div className="wrap relative grid gap-10 pt-10 pb-12 sm:pt-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-24 lg:pb-24">
             <div>
-              <p className="label label-lime">01 / The Operator · Singapore</p>
+              <p className="label label-lime">01 / Rexmond Lim · Singapore</p>
               <h1 className="display mt-6 text-[2.25rem] sm:text-7xl lg:text-[3rem] xl:text-[3.5rem]">
                 Every business has a system.
                 <span className="mt-2 block text-lime">Not every system <BrokenWord /></span>

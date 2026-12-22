@@ -2,11 +2,15 @@
 export type Shot = { src: string; alt: string; w: number; h: number };
 export type Build = {
   name: string;
+  /** Short name for the picker. */
+  tab: string;
   kind: string;
-  problem: string;
-  does: string[];
+  /** Apps say what was broken and what the app does; games get one line. */
+  problem?: string;
+  does?: string[];
+  line?: string;
   stack: string[];
-  status: string;
+  status?: string;
   shots: Shot[];
 };
 
@@ -17,6 +21,7 @@ const wide = (src: string, alt: string, h = 820) => shot(src, alt, 1280, h);
 export const builds: Build[] = [
   {
     name: "ZFC Coach",
+    tab: "ZFC Coach",
     kind: "Coaching app for a personal training studio",
     problem: "Every client's program lived in a spreadsheet tab, and sessions were logged by hand.",
     does: [
@@ -27,15 +32,16 @@ export const builds: Build[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "Postgres access rules", "Vercel"],
     status: "Live at Zone Fitness Collective",
     shots: [
-      phone("zfc-1", "ZFC Coach: the coach's day, with each client's next session"),
-      shot("zfc-2", "ZFC Coach: one session shared by two clients, switch with a tab", 347, 750),
-      phone("zfc-3", "ZFC Coach: logging a set with the number pad"),
-      shot("zfc-4", "ZFC Coach: a client's progress on one exercise over time", 347, 750),
-      shot("zfc-5", "ZFC Coach: a client's page, with what comes next and last time's weights", 347, 750),
+      phone("zfc-v3-1", "ZFC Coach: the coach's day, with each client's next session"),
+      phone("zfc-v3-2", "ZFC Coach: one session shared by two clients, switch with a tab"),
+      phone("zfc-v3-3", "ZFC Coach: logging a set with the number pad"),
+      phone("zfc-v3-4", "ZFC Coach: a client's biggest gains, and the trend on each exercise"),
+      phone("zfc-v3-5", "ZFC Coach: a client's page, with what comes next and last time's weights"),
     ],
   },
   {
     name: "Sprout",
+    tab: "Sprout",
     kind: "Baby care tracker for new parents",
     problem: "Two parents, two phones, and a notes app nobody could trust at 3 am.",
     does: [
@@ -46,15 +52,16 @@ export const builds: Build[] = [
     stack: ["JavaScript", "Installable web app", "Supabase", "Vercel functions", "Web Push"],
     status: "Private, in daily use",
     shots: [
-      phone("sprout-1", "Sprout: a whole day at a glance, feeds, nappies and sleep"),
-      phone("sprout-2", "Sprout: milk pumped and drunk this week"),
-      phone("sprout-3", "Sprout: this week's solids plan, one new food at a time"),
-      phone("sprout-4", "Sprout: weight on the growth curves"),
-      phone("sprout-5", "Sprout: milestones for her age"),
+      phone("sprout-v2-1", "Sprout: a whole day at a glance, feeds, nappies and sleep"),
+      phone("sprout-v2-2", "Sprout: milk pumped and drunk this week"),
+      phone("sprout-v2-3", "Sprout: this week's solids plan, one new food at a time"),
+      phone("sprout-v2-4", "Sprout: weight on the growth curves"),
+      phone("sprout-v2-5", "Sprout: milestones for her age"),
     ],
   },
   {
     name: "Household finance",
+    tab: "Finance",
     kind: "Replaced a household expenses spreadsheet",
     problem: "Splitting shared costs each month took an evening of copying statements into a sheet.",
     does: [
@@ -74,27 +81,27 @@ export const builds: Build[] = [
   },
 ];
 
-export type Side = { name: string; kind: string; line: string; stack: string; shots: Shot[] };
-
-export const sideBuilds: Side[] = [
+export const games: Build[] = [
   {
     name: "Hubbub",
+    tab: "Hubbub",
     kind: "Party games",
     line: "21 party games. One big screen, everyone plays on their own phone. No app, no accounts.",
-    stack: "Node.js · Live updates to every phone",
+    stack: ["Node.js", "Live updates to every phone"],
     shots: [
-      wide("hubbub-1", "Hubbub: the big screen as players join", 800),
-      phone("hubbub-2", "Hubbub: a player's phone after joining"),
-      wide("hubbub-3", "Hubbub: the rules of the first game on the big screen", 800),
-      phone("hubbub-4", "Hubbub: the phone becomes the controller"),
-      wide("hubbub-5", "Hubbub: the pot grows while everyone holds on", 800),
+      wide("hubbub-v2-1", "Hubbub: the big screen as players join", 800),
+      phone("hubbub-v2-2", "Hubbub: a player's phone after joining, with a mascot to pick"),
+      wide("hubbub-v2-3", "Hubbub: the rules of the first game on the big screen", 800),
+      phone("hubbub-v2-4", "Hubbub: the phone becomes the controller"),
+      wide("hubbub-v2-5", "Hubbub: the pot grows while everyone holds on", 800),
     ],
   },
   {
     name: "Life RPG",
+    tab: "Life RPG",
     kind: "Game",
     line: "A stick-figure life sim: 28 days to train, work and win the tournament. Solo or with friends.",
-    stack: "React · TypeScript · WebSockets",
+    stack: ["React", "TypeScript", "WebSockets"],
     shots: [
       phone("liferpg-1", "Life RPG: the town map"),
       phone("liferpg-2", "Life RPG: the gym, with a random event"),
@@ -105,9 +112,10 @@ export const sideBuilds: Side[] = [
   },
   {
     name: "Nimbrune",
+    tab: "Nimbrune",
     kind: "Game, in alpha",
     line: "An original creature-collecting idle game, with its own creatures, world and battles.",
-    stack: "React · TypeScript",
+    stack: ["React", "TypeScript"],
     shots: [
       phone("nimbrune-1", "Nimbrune: the opening screen"),
       phone("nimbrune-2", "Nimbrune: choosing a first creature"),

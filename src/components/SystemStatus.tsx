@@ -45,8 +45,13 @@ export function RepairNote() {
   useEffect(() => {
     const gained = fixed > previous.current;
     previous.current = fixed;
-    // The last fix has its own, bigger message: see AllSystemsGo.
-    if (!gained || !next) return;
+    if (!gained) return;
+    // The last fix has its own, bigger message (see AllSystemsGo), so take any earlier note away:
+    // its own timer was just cancelled, and it would otherwise stay up for good.
+    if (!next) {
+      const clear = window.setTimeout(() => setNote(null), 0);
+      return () => window.clearTimeout(clear);
+    }
     const show = window.setTimeout(() => setNote(`${fixed} of ${parts.length} fixed. Next: ${next.todo.toLowerCase()}`), 0);
     const hide = window.setTimeout(() => setNote(null), 3200);
     return () => {

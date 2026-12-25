@@ -25,7 +25,11 @@ export function StatusMeter() {
           />
         ))}
       </span>
-      <span className="label hidden tabular-nums !text-ink sm:inline" aria-hidden="true">
+      <span
+        key={fixed}
+        className={`label hidden tabular-nums !text-ink sm:inline-block ${fixed > 0 ? "count-flash" : ""}`}
+        aria-hidden="true"
+      >
         {fixed}/{parts.length} fixed
       </span>
     </a>
@@ -41,11 +45,9 @@ export function RepairNote() {
   useEffect(() => {
     const gained = fixed > previous.current;
     previous.current = fixed;
-    if (!gained) return;
-    const show = window.setTimeout(
-      () => setNote(next ? `${fixed} of ${parts.length} fixed. Next: ${next.todo.toLowerCase()}` : "All systems go. You fixed it."),
-      0,
-    );
+    // The last fix has its own, bigger message: see AllSystemsGo.
+    if (!gained || !next) return;
+    const show = window.setTimeout(() => setNote(`${fixed} of ${parts.length} fixed. Next: ${next.todo.toLowerCase()}`), 0);
     const hide = window.setTimeout(() => setNote(null), 3200);
     return () => {
       window.clearTimeout(show);
@@ -61,6 +63,49 @@ export function RepairNote() {
     >
       {note}
     </p>
+  );
+}
+
+/**
+ * The finale: shown once, when the last part is fixed, wherever the visitor is on the page.
+ * It goes away by itself, on Dismiss, or when they take the invitation to get in touch.
+ */
+export function AllSystemsGo() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let hide = 0;
+    const show = () => {
+      setOpen(true);
+      hide = window.setTimeout(() => setOpen(false), 14000);
+    };
+    window.addEventListener("system-online", show);
+    return () => {
+      window.removeEventListener("system-online", show);
+      window.clearTimeout(hide);
+    };
+  }, []);
+
+  if (!open) return null;
+  return (
+    <div
+      role="status"
+      className="online-toast fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 rounded-[6px] border border-lime/60 bg-[#14170f]/95 p-4 shadow-[0_18px_60px_rgba(0,0,0,0.6)] backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[24rem]"
+    >
+      <p className="label flex items-center gap-2 !text-lime">
+        <span className="h-2 w-2 bg-lime" aria-hidden="true" />
+        All systems go · {parts.length}/{parts.length} fixed
+      </p>
+      <p className="mt-2 font-display text-lg font-medium tracking-tight">You fixed this whole site. Yours could be next.</p>
+      <div className="mt-3.5 flex items-center gap-2">
+        <a href="#contact" onClick={() => setOpen(false)} className="btn btn-lime !min-h-11">
+          Get in touch <span aria-hidden="true">→</span>
+        </a>
+        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost !min-h-11">
+          Dismiss
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -17,6 +17,8 @@ type State = Readonly<Record<PartId, number>>;
 const initial: State = { workflow: 0, playbook: 0, lab: 0, human: 0 };
 let state = initial;
 const listeners = new Set<() => void>();
+// The finale plays once per visit, even if the visitor breaks the workflow and fixes it again.
+let celebrated = false;
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -25,7 +27,10 @@ export function subscribe(listener: () => void) {
   };
 }
 
-/** Set how repaired a part is, from 0 to 1. Finishing one sends a wave across the page. */
+/**
+ * Set how repaired a part is, from 0 to 1. Finishing one sends a wave across the page,
+ * and finishing the last one announces that the whole system is online.
+ */
 export function repair(id: PartId, amount = 1) {
   if (state[id] === amount) return;
   state = { ...state, [id]: amount };
@@ -36,6 +41,10 @@ export function repair(id: PartId, amount = 1) {
   ].join(" ");
   listeners.forEach((l) => l());
   if (amount === 1) window.dispatchEvent(new Event("system-wave"));
+  if (!celebrated && health() === 1) {
+    celebrated = true;
+    window.dispatchEvent(new Event("system-online"));
+  }
 }
 
 /** 0 = everything broken, 1 = everything working. */

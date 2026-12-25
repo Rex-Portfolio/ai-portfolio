@@ -4,7 +4,7 @@ import LabTabs from "@/components/lab/LabTabs";
 import Playbook from "@/components/Playbook";
 import SignalGrid from "@/components/SignalGrid";
 import SystemMap from "@/components/SystemMap";
-import { BrokenWord, SystemReport } from "@/components/SystemStatus";
+import { AllSystemsGo, BrokenWord, SystemReport } from "@/components/SystemStatus";
 import TopBar from "@/components/TopBar";
 import WinTheRoom from "@/components/WinTheRoom";
 import { exploring, outcomes } from "@/lib/content";
@@ -45,10 +45,11 @@ export default function Home() {
     <div id="top" className="min-h-full">
       <SignalGrid />
       <TopBar />
+      <AllSystemsGo />
 
       <main className="relative">
         {/* 01 / The Operator */}
-        <section className="relative overflow-hidden">
+        <section className="relative overflow-clip">
           <div
             className="pointer-events-none absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-lime/[0.07] blur-3xl"
             aria-hidden="true"

@@ -1,12 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { builds, games, type Build, type Shot } from "@/lib/builds";
 
+/** A screenshot, or a clip: then `src` is its still picture and `video` the clip itself. */
+type Item = Shot & { video?: string };
+
 /**
- * Full-screen view of a project's screenshots, one at a time.
+ * Full-screen view of a project's clip and screenshots, one at a time.
  * Move with the buttons, the arrow keys or a swipe. Closes on Escape, a tap outside, or the button.
  */
 function Viewer({
@@ -15,7 +18,7 @@ function Viewer({
   onStep,
   onClose,
 }: {
-  shots: Shot[];
+  shots: Item[];
   index: number;
   onStep: (by: number) => void;
   onClose: () => void;
@@ -38,10 +41,10 @@ function Viewer({
       if (e.key === "ArrowLeft") onStep(-1);
       // Tab stays inside the viewer.
       if (e.key === "Tab") {
-        const stops = [...(dialog.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+        const stops = [...(dialog.current?.querySelectorAll<HTMLElement>("button, video") ?? [])];
         if (!stops.length) return;
         e.preventDefault();
-        const at = stops.indexOf(document.activeElement as HTMLButtonElement);
+        const at = stops.indexOf(document.activeElement as HTMLElement);
         stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
       }
     };
@@ -76,18 +79,38 @@ function Viewer({
       onTouchEnd={onTouchEnd}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/90 p-4 backdrop-blur-sm"
     >
-      <Image
-        key={shot.src}
-        src={shot.src}
-        alt={shot.alt}
-        width={shot.w}
-        height={shot.h}
-        sizes={wide ? "(max-width: 639px) 160vw, min(100vw, 1280px)" : "(max-width: 639px) 100vw, 480px"}
-        data-wide={wide}
-        onClick={(e) => e.stopPropagation()}
-        className="viewer-shot fade-swap rounded-md border border-line"
-        style={{ "--ratio": shot.w / shot.h, "--w": shot.w } as React.CSSProperties}
-      />
+      {shot.video ? (
+        <video
+          key={shot.video}
+          src={shot.video}
+          poster={shot.src}
+          width={shot.w}
+          height={shot.h}
+          aria-label={shot.alt}
+          controls
+          autoPlay
+          loop
+          muted
+          playsInline
+          data-wide={wide}
+          onClick={(e) => e.stopPropagation()}
+          className="viewer-shot fade-swap rounded-md border border-line bg-black"
+          style={{ "--ratio": shot.w / shot.h, "--w": shot.w } as React.CSSProperties}
+        />
+      ) : (
+        <Image
+          key={shot.src}
+          src={shot.src}
+          alt={shot.alt}
+          width={shot.w}
+          height={shot.h}
+          sizes={wide ? "(max-width: 639px) 160vw, min(100vw, 1280px)" : "(max-width: 639px) 100vw, 480px"}
+          data-wide={wide}
+          onClick={(e) => e.stopPropagation()}
+          className="viewer-shot fade-swap rounded-md border border-line"
+          style={{ "--ratio": shot.w / shot.h, "--w": shot.w } as React.CSSProperties}
+        />
+      )}
 
       <p className="absolute top-4 left-4 flex min-h-12 items-center font-mono text-xs text-muted" aria-live="polite">
         {index + 1} / {shots.length}
@@ -100,14 +123,14 @@ function Viewer({
         className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" onClick={() => onStep(-1)} aria-label="Previous screenshot" className="btn btn-ghost bg-bg/70 px-4">
+        <button type="button" onClick={() => onStep(-1)} aria-label="Previous" className="btn btn-ghost bg-bg/70 px-4">
           <span aria-hidden="true">←</span>
         </button>
         <p className="viewer-caption min-w-0 text-center text-sm leading-snug text-muted">
           {caption}
           {wide && <span className="viewer-turn mt-1 font-mono text-xs">Turn your phone to read it.</span>}
         </p>
-        <button type="button" onClick={() => onStep(1)} aria-label="Next screenshot" className="btn btn-ghost bg-bg/70 px-4">
+        <button type="button" onClick={() => onStep(1)} aria-label="Next" className="btn btn-ghost bg-bg/70 px-4">
           <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -115,7 +138,61 @@ function Viewer({
   );
 }
 
-function Strip({ shots, open }: { shots: Shot[]; open: (index: number) => void }) {
+/**
+ * The clip, playing quietly in the row of screenshots. It loads and plays only while it is on screen,
+ * and stays a still picture for people who asked for less motion or less data.
+ */
+function ClipTile({ item, paused }: { item: Item; paused: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const watch = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.6 });
+    watch.observe(v);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const sync = () => {
+      if (onScreen && !paused && !document.hidden) v.play().catch(() => {});
+      else v.pause();
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [onScreen, paused]);
+
+  return (
+    <>
+      <video
+        ref={video}
+        src={item.video}
+        poster={item.src}
+        width={item.w}
+        height={item.h}
+        loop
+        muted
+        playsInline
+        preload="none"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="h-auto w-full"
+      />
+      <span className="absolute top-2 left-2 inline-flex items-center gap-1.5 rounded-[4px] bg-bg/85 px-2 py-1 font-mono text-[0.7rem] text-lime">
+        <span aria-hidden="true" className="size-0 border-y-[4px] border-l-[6px] border-y-transparent border-l-lime" />
+        Clip
+      </span>
+    </>
+  );
+}
+
+function Strip({ shots, open, paused }: { shots: Item[]; open: (index: number) => void; paused: boolean }) {
   return (
     <div className="-mx-5 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:thin]">
       {shots.map((s, i) => {
@@ -125,19 +202,23 @@ function Strip({ shots, open }: { shots: Shot[]; open: (index: number) => void }
             key={s.src}
             type="button"
             onClick={() => open(i)}
-            aria-label={`Enlarge: ${s.alt}`}
+            aria-label={`${s.video ? "Play the clip" : "Enlarge"}: ${s.alt}`}
             className={`group relative shrink-0 snap-start overflow-hidden rounded-md border border-line bg-surface-2 transition-colors hover:border-lime/60 ${
               tall ? "w-[42%] sm:w-[31%]" : "w-[88%]"
             }`}
           >
-            <Image
-              src={s.src}
-              alt={s.alt}
-              width={s.w}
-              height={s.h}
-              sizes={tall ? "(min-width: 1024px) 200px, 42vw" : "(min-width: 1024px) 560px, 88vw"}
-              className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.02]"
-            />
+            {s.video ? (
+              <ClipTile item={s} paused={paused} />
+            ) : (
+              <Image
+                src={s.src}
+                alt={s.alt}
+                width={s.w}
+                height={s.h}
+                sizes={tall ? "(min-width: 1024px) 200px, 42vw" : "(min-width: 1024px) 560px, 88vw"}
+                className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            )}
           </button>
         );
       })}
@@ -154,10 +235,15 @@ const all = [...builds, ...games];
 /** One project on screen at a time, picked from a row of tabs. */
 export default function Builds() {
   const [current, setCurrent] = useState<Build>(builds[0]);
-  // Which of the current project's screenshots is enlarged, if any.
+  // The clip comes first, then the screenshots.
+  const items = useMemo<Item[]>(() => {
+    const c = current.clip;
+    return c ? [{ src: c.poster, alt: c.alt, w: c.w, h: c.h, video: c.src }, ...current.shots] : current.shots;
+  }, [current]);
+  // Which of the current project's clip and screenshots is enlarged, if any.
   const [shown, setShown] = useState<number | null>(null);
   const close = useCallback(() => setShown(null), []);
-  const count = current.shots.length;
+  const count = items.length;
   const step = useCallback(
     (by: number) => setShown((i) => (i === null ? i : (i + by + count) % count)),
     [count],
@@ -241,20 +327,21 @@ export default function Builds() {
           <p className="mt-5 font-mono text-xs leading-relaxed text-muted">{current.stack.join(" · ")}</p>
         </div>
         <div className="min-w-0 self-center">
-          <Strip shots={current.shots} open={setShown} />
+          <Strip shots={items} open={setShown} paused={shown !== null} />
           <p className="mt-2 font-mono text-[0.75rem] text-muted">
+            {current.clip ? "A short clip and " : ""}
             {current.shots.length} screens. Swipe for more, tap one to enlarge.
           </p>
         </div>
       </article>
 
       <p className="mt-6 text-sm text-muted">
-        Every screenshot here uses made-up people and numbers. The real data stays private.
+        Every clip and screenshot here uses made-up people and numbers. The real data stays private.
       </p>
 
       {/* Drawn on the page itself, so a section that is still sliding in cannot shift it. */}
       {shown !== null &&
-        createPortal(<Viewer shots={current.shots} index={shown} onStep={step} onClose={close} />, document.body)}
+        createPortal(<Viewer shots={items} index={shown} onStep={step} onClose={close} />, document.body)}
     </>
   );
 }

@@ -1,5 +1,7 @@
-// Apps and games built and shipped outside work. Every screenshot uses made-up data.
+// Apps and games built and shipped outside work. Every screenshot and clip uses made-up data.
 export type Shot = { src: string; alt: string; w: number; h: number };
+/** A short, silent screen recording of the app in use, with a still picture to show before it plays. */
+export type Clip = { src: string; poster: string; alt: string; w: number; h: number };
 export type Build = {
   name: string;
   /** Short name for the picker. */
@@ -11,12 +13,20 @@ export type Build = {
   line?: string;
   stack: string[];
   status?: string;
+  clip?: Clip;
   shots: Shot[];
 };
 
 const shot = (src: string, alt: string, w: number, h: number): Shot => ({ src: `/builds/${src}.jpg`, alt, w, h });
 const phone = (src: string, alt: string) => shot(src, alt, 693, 1500);
 const wide = (src: string, alt: string, h = 820) => shot(src, alt, 1280, h);
+const clip = (name: string, alt: string, w: number, h: number): Clip => ({
+  src: `/builds/clips/${name}.mp4`,
+  poster: `/builds/clips/${name}.jpg`,
+  alt,
+  w,
+  h,
+});
 
 export const builds: Build[] = [
   {
@@ -31,6 +41,7 @@ export const builds: Build[] = [
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Postgres access rules", "Vercel"],
     status: "Live at Zone Fitness Collective",
+    clip: clip("zfc-v1", "ZFC Coach: a coach logs a client's sets on the number pad, and the rest timer starts", 540, 1168),
     shots: [
       phone("zfc-v3-1", "ZFC Coach: the coach's day, with each client's next session"),
       phone("zfc-v3-2", "ZFC Coach: one session shared by two clients, switch with a tab"),
@@ -56,6 +67,7 @@ export const builds: Build[] = [
     ],
     stack: ["JavaScript", "Installable web app", "Supabase", "Vercel functions", "Web Push"],
     status: "Private, in daily use",
+    clip: clip("sprout-v1", "Sprout: one tap logs a nappy, and the day's count, timeline and list update", 540, 1168),
     shots: [
       phone("sprout-v3-1", "Sprout: a whole day at a glance, feeds, nappies and sleep"),
       phone("sprout-v3-2", "Sprout: milk pumped and drunk this week, against the week before"),
@@ -81,13 +93,14 @@ export const builds: Build[] = [
     ],
     stack: ["React", "TypeScript", "Vite", "Encrypted cloud backup", "Vercel"],
     status: "Private, used every month",
+    clip: clip("finance-v1", "Household finance: four flagged transactions sorted with one click each, and the joint total updates", 960, 600),
     shots: [
-      wide("finance-1", "Household finance: one month, and what to take from the joint account"),
+      wide("finance-v3-1", "Household finance: one month, and what to take from the joint account"),
       wide("finance-2", "Household finance: reviewing a transaction, one tap to sort it"),
       wide("finance-3", "Household finance: spending over the year"),
       wide("finance-4", "Household finance: month by month, with what is still owed"),
-      wide("finance-5", "Household finance: rules and smart checks"),
-      wide("finance-6", "Household finance: spending by category, joint and personal"),
+      wide("finance-v3-5", "Household finance: rules and smart checks"),
+      wide("finance-v3-6", "Household finance: spending by category, joint and personal"),
       wide("finance-v2-7", "Household finance: two statements dropped in, read and sorted on the spot"),
       wide("finance-8", "Household finance: only the ones that need a look"),
       wide("finance-9", "Household finance: double entry, a card payment matched to its other side"),
@@ -103,6 +116,7 @@ export const games: Build[] = [
     kind: "Party games",
     line: "21 party games. One big screen, everyone plays on their own phone. No app, no accounts.",
     stack: ["Node.js", "Live updates to every phone"],
+    clip: clip("hubbub-v1", "Hubbub: four players hold on while the pot climbs, then the replay shows who let go when", 960, 600),
     shots: [
       wide("hubbub-v2-1", "Hubbub: the big screen as players join", 800),
       phone("hubbub-v2-2", "Hubbub: a player's phone after joining, with a mascot to pick"),
@@ -122,6 +136,7 @@ export const games: Build[] = [
     kind: "Game",
     line: "A stick-figure life sim: 28 days to train, work and win the tournament. Solo or with friends.",
     stack: ["React", "TypeScript", "WebSockets"],
+    clip: clip("liferpg-v1", "Life RPG: from the town map into the gym, a timing game, and Strength goes up", 540, 1168),
     shots: [
       phone("liferpg-v2-1", "Life RPG: the town map, with a friend in the same room and a race to win"),
       phone("liferpg-2", "Life RPG: the gym, with a random event"),
@@ -141,6 +156,7 @@ export const games: Build[] = [
     kind: "Game, in alpha",
     line: "An original creature-collecting game with hex-grid battles, where every boss has a trick to read and beat. Six side modes were built, then parked to keep the first release small.",
     stack: ["React", "TypeScript"],
+    clip: clip("nimbrune-v1", "Nimbrune: a hex-grid battle, choosing each move until a critical hit knocks out a foe", 540, 1168),
     shots: [
       phone("nimbrune-v3-1", "Nimbrune: home at dusk, with the team on its floating island"),
       phone("nimbrune-v3-2", "Nimbrune: the adventure road map, up to the world boss"),

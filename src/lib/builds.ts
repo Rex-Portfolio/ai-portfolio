@@ -43,7 +43,7 @@ export const builds: Build[] = [
     status: "Live at Zone Fitness Collective",
     clip: clip("zfc-v1", "ZFC Coach: a coach logs a client's sets on the number pad, and the rest timer starts", 540, 1168),
     shots: [
-      phone("zfc-v3-1", "ZFC Coach: the coach's day, with each client's next session"),
+      phone("zfc-v5-1", "ZFC Coach: the coach's day, with their own training first and the next client below"),
       phone("zfc-v3-2", "ZFC Coach: one session shared by two clients, switch with a tab"),
       phone("zfc-v3-3", "ZFC Coach: logging a set with the number pad"),
       phone("zfc-v3-4", "ZFC Coach: a client's biggest gains, and the trend on each exercise"),
@@ -52,7 +52,7 @@ export const builds: Build[] = [
       phone("zfc-7", "ZFC Coach: the block report, what went up and by how much"),
       phone("zfc-8", "ZFC Coach: one exercise over time"),
       phone("zfc-9", "ZFC Coach: the coach's week, with the booked sessions"),
-      phone("zfc-v4-10", "ZFC Coach: the client's own side of the app, with their booked sessions"),
+      phone("zfc-v5-10", "ZFC Coach: the client's own side, with booked sessions, the week's streak and progress"),
     ],
   },
   {
